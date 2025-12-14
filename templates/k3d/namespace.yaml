@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ namespace }}
+  labels:
+    environment: {{ env.name }}
+    project: {{ env.project }}
+    managed-by: envman
+  annotations:
+    description: "{{ env.description }}"
+    working-directory: "{{ env.working_directory }}"
+---
+# Optional: ResourceQuota for namespace isolation
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: {{ namespace }}-quota
+  namespace: {{ namespace }}
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+    persistentvolumeclaims: "10"
+---
+# Optional: LimitRange for default pod limits
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: {{ namespace }}-limits
+  namespace: {{ namespace }}
+spec:
+  limits:
+  - default:
+      memory: 512Mi
+      cpu: 500m
+    defaultRequest:
+      memory: 256Mi
+      cpu: 100m
+    type: Container

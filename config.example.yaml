@@ -1,0 +1,86 @@
+# wspace - Workspace Multiplexer
+# Example configuration file
+#
+# Copy this to config.yaml and customize for your workspaces.
+
+# Global settings (optional)
+global:
+  default_shell: zsh
+
+# Workspace definitions
+environments:
+  # Minimal workspace example
+  - name: "myproject"
+    display_name: "My Project"
+    working_directory: "~/projects/myproject"
+    description: "Example project workspace"
+
+    # Integrations (all optional)
+    spacemacs: true      # Generate Emacs profile and desktop file
+    tmuxinator: true     # Generate tmuxinator session config
+
+  # Full-featured workspace example
+  - name: "webapp"
+    display_name: "Web Application"
+    working_directory: "~/projects/webapp"
+    description: "Full-stack web application"
+    project: "acme"      # Project grouping
+
+    # Editor integration
+    spacemacs: true
+
+    # Terminal multiplexer
+    tmuxinator: true
+    tmuxinator_windows:
+      - name: "editor"
+        panes:
+          - nvim
+      - name: "server"
+        panes:
+          - npm run dev
+      - name: "shell"
+        panes:
+          - ""
+
+    # Browser profiles
+    qutebrowser: true
+
+    # AI assistant
+    aichat:
+      model: claude:claude-sonnet-4-5-20250929
+      session: true
+
+    # Kubernetes (if using k3d)
+    k3d: false
+    k3d_namespace: "webapp-dev"
+    k3d_auto_apply: false
+
+    # Window manager workspace names (for i3/sway)
+    wm_env: "show"
+    wm_workspaces:
+      1:
+        name: "www"
+        apps:
+          - qutebrowser
+        layout:
+          name: "Grid"
+      2:
+        name: "term"
+        apps:
+          - wezterm -e tmuxinator webapp
+        layout:
+          name: "ResizableTall"
+      3:
+        name: "code"
+        apps:
+          - emacsclient -s webapp --create-frame
+        layout:
+          name: "Full"
+
+  # Simple scratchpad workspace
+  - name: "scratch"
+    display_name: "Scratchpad"
+    working_directory: "~/"
+    description: "General purpose workspace"
+    spacemacs: true
+    tmuxinator: true

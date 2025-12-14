@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Qutebrowser {{ name }} - {{ display_name }}
+GenericName=Web Browser
+Comment={{ description }}
+Exec=qutebrowser -B {{ env_dir }}/qutebrowser
+Icon=qutebrowser
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;
+Keywords=browser;web;internet;{{ name }};{{ project }};
+StartupNotify=true

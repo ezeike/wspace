@@ -1,0 +1,15 @@
+# AIChat Session Configuration for {{ display_name }}
+# Environment: {{ name }}
+# Project: {{ project }}
+
+model: {{ aichat_model }}
+temperature: 0.0
+top_p: 0.0
+
+role_name: {{ name }}
+
+# Session context metadata (as comments for reference)
+# Project: {{ project }}
+# Working Directory: {{ working_dir }}
+
+messages: []

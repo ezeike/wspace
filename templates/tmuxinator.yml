@@ -1,0 +1,92 @@
+name: {{ name }}
+root: {{ working_dir }}
+
+pre_window: |
+  cd {{ working_dir }}
+  export EDITOR={{ global.default_editor or 'nvim' }}
+  export TERM=screen-256color
+{% if env.k3d %}
+  # Set default namespace for this tmux session
+  export KUBE_NAMESPACE={{ env.get('k3d_namespace', name) }}
+  kubectl config set-context --current --namespace=$KUBE_NAMESPACE 2>/dev/null || true
+  # Ensure namespace exists
+  kubectl get namespace $KUBE_NAMESPACE 2>/dev/null || kubectl apply -f ~/config/envman/k8s/{{ name }}/namespace.yaml 2>/dev/null || true
+{% endif %}
+
+windows:
+{% if env.k3d %}
+  - k8s:
+      layout: tiled
+      panes:
+        - kubectl get pods -w
+        - zsh
+        - command -v k9s >/dev/null 2>&1 && k9s -n {{ env.get('k3d_namespace', name) }} || zsh
+{% endif %}
+{% if tmuxinator_windows_start %}
+{{ tmuxinator_windows_start | toyaml | indent(2, True) }}
+{% endif %}
+  - claude:
+      panes:
+        - claude
+{% if tmuxinator_windows %}
+{{ tmuxinator_windows | toyaml | indent(2, True) }}
+{% endif %}
+{% if language == 'go' %}
+  - test:
+      layout: tiled
+      panes:
+        - go test -v
+        - go test -bench=.
+        - go test -race
+        - zsh
+  - build:
+      layout: main-horizontal
+      panes:
+        - go build -v
+        - go run main.go
+        - zsh
+{% endif %}
+{% if language == 'javascript' or language == 'typescript' %}
+  - dev:
+      layout: main-vertical
+      panes:
+        - {{ global.default_editor or 'nvim' }}
+        - npm run dev
+        - npm test
+{% endif %}
+{% if language == 'python' %}
+  - dev:
+      layout: main-vertical
+      panes:
+        - {{ global.default_editor or 'nvim' }}
+        - python -m {{ name.replace('-', '_') }}
+        - pytest
+{% endif %}
+{% if language == 'rust' %}
+  - dev:
+      layout: main-vertical
+      panes:
+        - {{ global.default_editor or 'nvim' }}
+        - cargo run
+        - cargo test
+  - build:
+      layout: main-horizontal
+      panes:
+        - cargo build
+        - cargo clippy
+        - zsh
+{% endif %}
+  - git:
+      layout: main-horizontal
+      panes:
+        - git status
+        - zsh
+
+{% if aichat %}
+  - aichat:
+      panes:
+        - aichat --session {{name}}
+{% endif %}
+{% if tmuxinator_windows_end %}
+{{ tmuxinator_windows_end | toyaml | indent(2, True) }}
+{% endif %}

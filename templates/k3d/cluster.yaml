@@ -1,0 +1,28 @@
+# k3d cluster configuration
+# Usage: k3d cluster create dev --config ~/config/envman/templates/k3d/cluster.yaml
+apiVersion: k3d.io/v1alpha4
+kind: Simple
+metadata:
+  name: dev
+servers: 1
+agents: 2
+image: rancher/k3s:latest
+ports:
+  - port: 8080:80
+    nodeFilters:
+      - loadbalancer
+  - port: 8443:443
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+    timeout: "60s"
+  k3s:
+    extraArgs:
+      - arg: --disable=traefik
+        nodeFilters:
+          - server:*
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true
